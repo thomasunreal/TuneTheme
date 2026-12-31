@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TuneTheme</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <button id="active-theme" type="button" class="active-theme" title="Show the active theme">
+      <span id="active-swatch" class="active-swatch" aria-hidden="true"></span>
+      <span class="active-meta">
+        <span id="active-name" class="active-name">Midnight Glass</span>
+        <span class="active-sub">
+          <span id="active-path">Glass &amp; Atmospheric</span>
+          <span id="app-version" class="version-tag" title="Installed version"></span>
+        </span>
+      </span>
+    </button>
+    <div class="header-actions">
+      <button id="btn-random" type="button" class="icon-btn" title="Random theme" aria-label="Pick a random theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>
+      </button>
+      <button id="btn-off" type="button" class="icon-btn" title="Turn theme off (default YouTube Music)" aria-label="Turn theme off" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"></path><line x1="12" y1="2" x2="12" y2="12"></line></svg>
+      </button>
+      <button id="btn-close" type="button" class="icon-btn" title="Close" aria-label="Close panel" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="save-error" class="save-error" role="alert" hidden></div>
+  <div id="page-changed" class="page-changed" role="status" hidden></div>
+
+  <nav class="tabs" role="tablist" aria-label="Panel sections">
+    <button type="button" class="tab active" data-tab="themes" role="tab" aria-selected="true">Themes</button>
+    <button type="button" class="tab" data-tab="customize" role="tab" aria-selected="false">
+      Customize
+      <span id="customize-count" class="tab-badge" hidden>0</span>
+    </button>
+  </nav>
+
+  <main id="view-themes" class="view">
+    <div class="themes-toolbar">
+      <label class="search">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.2" y2="16.2"></line></svg>
+        <input id="search-input" type="search" placeholder="Search themes" autocomplete="off" spellcheck="false" aria-label="Search themes" />
+        <kbd class="search-hint" aria-hidden="true">/</kbd>
+      </label>
+      <div id="filter-bar" class="chips" role="tablist" aria-label="Filter themes"></div>
+    </div>
+    <div id="themes-container" class="themes-scroll"></div>
+  </main>
+
+  <main id="view-customize" class="view customize" hidden>
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Layout</span>
+        <button id="mode-desc" type="button" class="info-btn" aria-label="About Layout"></button>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Layout">
+        <button type="button" class="seg" data-ui-mode="classic" role="radio" aria-checked="true">Old Look</button>
+        <button type="button" class="seg" data-ui-mode="glass" role="radio" aria-checked="false">New Glass</button>
+      </div>
+      <div id="density-row" class="density-row">
+        <span class="density-label">Spacing</span>
+        <div class="segmented segmented--small" role="radiogroup" aria-label="Spacing">
+          <button type="button" class="seg" data-density="comfortable" role="radio" aria-checked="true">Comfortable</button>
+          <button type="button" class="seg" data-density="compact" role="radio" aria-checked="false">Compact</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <span class="card-title">Background</span>
+        <button id="background-desc" type="button" class="info-btn" aria-label="About Background"></button>
+      </div>
+      <div class="segmented" role="radiogroup" aria-label="Background">
+        <button type="button" class="seg" data-background="theme" role="radio" aria-checked="true">Theme</button>
+        <button type="button" class="seg" data-background="album" role="radio" aria-checked="false">Album art</button>
+      </div>
+    </section>
+
+    <div id="extras" class="extras"></div>
+
+    <section class="card">
+      <div class="toggle-row">
+        <div class="toggle-copy">
+          <div class="toggle-head">
+            <label class="toggle-label" for="page-button-toggle">Theme button on YouTube Music</label>
+            <button type="button" class="info-btn" aria-label="About Theme button" data-tip="Adds a palette button to the top bar that opens this panel in the page."></button>
+          </div>
+        </div>
+        <span class="switch">
+          <input id="page-button-toggle" type="checkbox" />
+          <span class="switch-track" aria-hidden="true"></span>
+        </span>
+      </div>
+    </section>
+
+    <details id="custom-css-box" class="card custom-css">
+      <summary>
+        <span class="card-title">Custom CSS</span>
+        <span id="custom-css-badge" class="on-badge" hidden>On</span>
+      </summary>
+      <textarea id="custom-css-input" maxlength="4000" spellcheck="false" placeholder="/* Extra CSS layered on top of any theme */"></textarea>
+      <p class="css-warning">Only paste CSS from people you trust. It can hide or change things on the page. It can also load pictures from other websites, and those can then see what you are looking at.</p>
+      <div class="css-actions">
+        <span id="css-status" class="css-status" aria-live="polite"></span>
+        <button id="btn-clear-css" type="button" class="btn">Clear</button>
+        <button id="btn-css-as-theme" type="button" class="btn">Save as theme</button>
+        <button id="btn-save-css" type="button" class="btn primary" title="Ctrl+Enter">Apply</button>
+      </div>
+      <div id="css-as-theme"></div>
+    </details>
+
+    <footer class="customize-footer">
+      <button id="btn-reset" type="button" class="btn subtle">Reset layout, background &amp; extras</button>
+    </footer>
+  </main>
+
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+
+  <script src="styles/base.js"></script>
+  <script src="styles/theme-list.js"></script>
+  <script src="styles/glass.js"></script>
+  <script src="styles/immersive.js"></script>
+  <script src="styles/extras.js"></script>
+  <script src="styles/palette.js"></script>
+  <script src="styles/backdrop.js"></script>
+  <script src="themes.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

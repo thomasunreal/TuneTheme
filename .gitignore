@@ -1,0 +1,8 @@
+# Packed releases
+*.zip
+
+# Editor and OS clutter
+.vscode/
+Thumbs.db
+desktop.ini
+*.log
